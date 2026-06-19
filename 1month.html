@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Clicker : 🎮💖</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Prompt:wght@400;700&display=swap');
+
+        body {
+            background-color: #1a0f2e;
+            font-family: 'Press Start 2P', 'Prompt', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+        }
+        .game-container {
+            background: #2d1b4e;
+            padding: 30px;
+            border-radius: 20px;
+            border: 6px dashed #ff4757;
+            text-align: center;
+            box-shadow: 0 20px 0 #150926, 0 0 30px rgba(255, 71, 87, 0.4);
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            transition: transform 0.1s;
+        }
+        h2 { font-size: 16px; color: #ff4757; margin-bottom: 5px; text-shadow: 2px 2px #000; }
+        .lvl { font-size: 13px; color: #ffa502; margin-bottom: 20px; font-weight: bold; }
+        
+        .progress-container {
+            background: #1e113a;
+            border: 3px solid #fff;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 20px;
+            background: linear-gradient(90deg, #ff4757, #ff6b81);
+            width: 0%;
+            transition: width 0.1s ease-out;
+            border-radius: 5px;
+        }
+        
+        .score-board { font-size: 14px; color: #2ed573; margin-bottom: 10px; text-shadow: 1px 1px #000; }
+        
+        .combo-box {
+            height: 20px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 14px;
+            color: #fffa65;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px #000;
+        }
+
+        .heart-btn {
+            font-size: 60px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            position: relative;
+            transition: transform 0.05s, left 0.15s ease, top 0.15s ease;
+            user-select: none;
+            display: inline-block;
+            z-index: 5;
+        }
+        .heart-btn:active { transform: scale(0.85) rotate(-5deg); }
+        
+        .hint { font-size: 11px; color: #ced6e0; margin-top: 30px; font-family: 'Prompt', sans-serif; line-height: 1.5; }
+        
+        #victory-screen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(45, 27, 78, 0.98);
+            border-radius: 14px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+        .victory-title { font-size: 18px; color: #ffea00; animation: blink 0.5s infinite alternate; margin-bottom: 20px; }
+        .victory-text { font-family: 'Prompt', sans-serif; font-size: 13px; color: #fff; line-height: 1.8; text-align: left; max-height: 80%; overflow-y: auto; padding-right: 5px; }
+
+        @keyframes blink {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+        .shake { animation: shakeFX 0.15s ease-in-out; }
+        @keyframes shakeFX {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-3px, 3px); }
+            50% { transform: translate(3px, -3px); }
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: flyUp 0.8s ease-out forwards;
+            font-size: 24px;
+            z-index: 99;
+        }
+        @keyframes flyUp {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="gameBox">
+    <h2>LOVE CLICKER ❤️</h2>
+    <div class="lvl" id="lvl-display">STAGE: 1/7</div>
+    
+    <div class="progress-container">
+        <div class="progress-bar" id="bar"></div>
+    </div>
+    
+    <div class="score-board">LOVE SYNC: <span id="score-val">0</span>%</div>
+    <div class="combo-box" id="combo-text">กดเพื่อเริ่มเกม!</div>
+    
+    <div style="height: 120px; position: relative; display: flex; justify-content: center; align-items: center;">
+        <button class="heart-btn" id="heart" onclick="clickHeart(event)">❤️</button>
+    </div>
+    
+    <div class="hint">กดหัวใจเพื่อเติมพลังความรักให้เต็มร้อย!<br>เลเวลสูงขึ้น หัวใจจะเริ่มขยับดุ๊กดิ๊กหนีนิดหน่อยนะ</div>
+
+    <div id="victory-screen">
+        <div class="victory-title">👑 GAME CLEAR! 👑</div>
+        <div class="victory-text">
+            <span style="font-size: 16px; display:block; text-align:center; color:#ff6b81;"><b>Happy 1st Month Anniversary! 🥰🎈</b></span><br>
+            หึยย! มาจนถึง 7 ด่านได้ แฟนเค้าเก่งที่สุดในโลกเลยเนี่ย!<br><br>
+            ขอบคุณสำหรับเวลา 1 เดือนที่ผ่านมานะ ถึงจะเป็นแค่ช่วงเวลาสั้นๆ แต่ทุกวันที่เค้าได้มีเบ้บเค้ามีความสุขมากๆเลยนะ ขอบคุณที่อยู่ข้างๆเค้า เข้าใจเค้าในทุกเรื่อง เค้าอยากขอโทษที่บางครั้งทำตัวไม่น่ารักใส่ เค้าไม่รู้หรอกบางทีทำไรให้ไม่โอเคบ้างไหมแต่ถ้ามีเค้าขอโทษน้า เค้าไม่ได้ตั้งใจจะให้เป็นเลย แต่ถ้ามีบอกเค้าได้ตลอดนะ และก็ขอให้เราผ่านไปได้ทุกๆเดือนนะ เค้าพาเบ้บโตเองโตไปด้วยกัน รักนะคะ จุ้บมั้วะ!💖
+        </div>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let level = 1;
+    const totalLevels = 7; // ปรับเป็น 7 ด่าน
+    let combo = 0;
+    let isGameOver = false;
+    let comboTimeout;
+    
+    const heartBtn = document.getElementById('heart');
+    const gameBox = document.getElementById('gameBox');
+    const comboText = document.getElementById('combo-text');
+
+    const sweetWords = ["น่ารักที่สุดเลย! ✨", "ฟินนนน 🥰", "เบ้บเก่งมาก 💖", "รักเค้ามั้ยๆ? 🥺", "หยึยยยยย โดนจิ้ม 😝", "จุ๊บๆๆๆ 😘", "แฟนใครเนี่ย เก่งจัง! 🏆", "ฮึบๆ อีกนิดเดียว! 💕"];
+
+    function clickHeart(event) {
+        if (isGameOver) return;
+
+        combo++;
+        clearTimeout(comboTimeout);
+        comboTimeout = setTimeout(() => { combo = 0; }, 1200);
+
+        if (combo % 3 === 0) {
+            const randomWord = sweetWords[Math.floor(Math.random() * sweetWords.length)];
+            comboText.innerText = `Combo x${combo}! : ${randomWord}`;
+        }
+
+        // ปรับสูตรคำนวณแต้มให้เข้ากับ 7 ด่าน (ไม่ให้ยากเกินไป ด่านหลังๆ ยังพอกดทันสบายๆ)
+        score += (22 - level * 2); 
+        if (score > 100) score = 100;
+
+        updateUI();
+        triggerEffects();
+        createFloatingHeart(event);
+
+        // หัวใจเริ่มวาร์ปตั้งแต่ด่าน 3 เป็นต้นไป ยิ่งด่านสูงยิ่งขยับกว้างขึ้นนิดๆ พอให้ตื่นเต้น
+        if (level >= 3 && score < 100) {
+            moveHeartRandomly();
+        }
+
+        if (score >= 100) {
+            if (level < totalLevels) {
+                level++;
+                score = 0; 
+                combo = 0;
+                comboText.innerText = `✨ ผ่านด่านแล้ว! ไปต่อเลเวล ${level} ✨`;
+                document.getElementById('lvl-display').innerText = `STAGE: ${level}/${totalLevels}`;
+                heartBtn.style.left = '0px';
+                heartBtn.style.top = '0px';
+            } else {
+                isGameOver = true;
+                document.getElementById('victory-screen').style.display = 'flex';
+                spawnVictoryHearts();
+            }
+        }
+    }
+
+    // จัดระเบียบการลดพลังงานตามใจผู้ออกแบบ (ด่านยิ่งสูงเกจยิ่งลดเร็วขึ้นเล็กน้อย)
+    setInterval(() => {
+        if (isGameOver || score <= 0) return;
+        
+        let drainAmount = 1 + (level * 0.35); 
+        score -= drainAmount;
+        
+        if (score < 0) score = 0;
+        updateUI();
+    }, 300);
+
+    function updateUI() {
+        document.getElementById('score-val').innerText = Math.floor(score);
+        document.getElementById('bar').style.width = score + '%';
+    }
+
+    function triggerEffects() {
+        gameBox.classList.add('shake');
+        setTimeout(() => gameBox.classList.remove('shake'), 150);
+    }
+
+    function moveHeartRandomly() {
+        // เพิ่มความกว้างในการหนีตามเลเวลที่สูงขึ้นทีละนิด (แต่ไม่หลุดขอบกล่องเกม)
+        const maxX = 50 + (level * 3); 
+        const maxY = 15 + (level * 2);  
+        
+        const randomX = (Math.random() - 0.5) * maxX * 2;
+        const randomY = (Math.random() - 0.5) * maxY * 2;
+        
+        heartBtn.style.left = randomX + 'px';
+        heartBtn.style.top = randomY + 'px';
+    }
+
+    function createFloatingHeart(e) {
+        const heartIcons = ['❤️', '💖', '💝', '✨', '💕', '🥰'];
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        particle.innerText = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+        
+        const rect = heartBtn.getBoundingClientRect();
+        particle.style.left = (rect.left + rect.width / 2) + 'px';
+        particle.style.top = (rect.top + rect.height / 2) + 'px';
+        
+        const x = (Math.random() - 0.5) * 200 + 'px';
+        const y = -(Math.random() * 150 + 50) + 'px';
+        particle.style.setProperty('--x', x);
+        particle.style.setProperty('--y', y);
+        
+        document.body.appendChild(particle);
+        
+        setTimeout(() => {
+            particle.remove();
+        }, 800);
+    }
+
+    function spawnVictoryHearts() {
+        let count = 0;
+        const interval = setInterval(() => {
+            if (count > 50) clearInterval(interval);
+            const fakeEvent = { target: heartBtn };
+            createFloatingHeart(fakeEvent);
+            count++;
+        }, 80);
+    }
+</script>
+
+</body>
+</html>
